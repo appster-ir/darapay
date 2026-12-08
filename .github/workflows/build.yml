@@ -16,6 +16,24 @@ jobs:
       - name: Unzip project files
         run: unzip -o darapay_flutter_project.zip -x ".github/*"
 
+      - name: Fix multiline string syntax
+        run: |
+          python3 -c '
+          for path in ["lib/screens/settings_tab.dart", "lib/screens/investment_tab.dart", "lib/screens/finance_tab.dart"]:
+              with open(path, "r", encoding="utf-8") as f:
+                  s = f.read()
+              s = s.replace("توزیع\nدارایی‌ها", "توزیع\\nدارایی‌ها")
+              s = s.replace("تومان\n(", "تومان\\n(")
+              s = s.replace("۱.۰.۰\n\n", "۱.۰.۰\\n\\n")
+              s = s.replace("است.\n\n", "است.\\n\\n")
+              s = s.replace("خصوصی:\n", "خصوصی:\\n")
+              s = s.replace("نمی‌گردد.\n", "نمی‌گردد.\\n")
+              s = s.replace("می‌شود.\n\n", "می‌شود.\\n\\n")
+              s = s.replace("نرخ‌ها:\n", "نرخ‌ها:\\n")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(s)
+          '
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
@@ -53,3 +71,4 @@ jobs:
         with:
           name: darapay-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          
